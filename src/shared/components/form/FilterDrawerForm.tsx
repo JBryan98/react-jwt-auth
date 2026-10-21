@@ -81,14 +81,14 @@ const FilterDrawerForm = ({
             type="submit"
             form={formId}
             variant="contained"
-            color="primary"
+            color="secondary"
           >
             Filtrar
           </Button>
           <Button
             onClick={onCleanFilters}
             variant="contained"
-            color="secondary"
+            color="primary"
           >
             Limpiar
           </Button>
