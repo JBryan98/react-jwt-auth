@@ -1,78 +1,177 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+  # React JWT Auth
 
-Currently, two official plugins are available:
+  **Panel de gestión con autenticación JWT y control de acceso basado en roles**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+  Aplicación web construida con React, TypeScript, Vite y Material UI para iniciar sesión y administrar usuarios desde una interfaz protegida. Es una aplicación sencilla la cual sirve como demostración de como implementar las tecnologías especificadas en el stack.
+</div>
 
-## React Compiler
+## Características
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- Inicio de sesión contra una API REST y persistencia local de la sesión.
+- Componente Breadcrumb el cual soporta rutas estáticas y dinámicas gracias al modo Data de React Router Dom
+- Rutas protegidas para usuarios autenticados.
+- Control de acceso por roles (`ROLE_ADMIN` y `ROLE_USER`).
+- Panel de inicio con el perfil del usuario actual.
+- Administración de usuarios para administradores:
+  - Datatable que soporta paginación, número de filas, búsqueda de texto, filtros y sorting (todo esto mediante URLSearchParams)
+  - Búsqueda y filtros por rol y estado.
+  - Creación y edición.
+  - Cambio de contraseña.
+  - Eliminación.
+  - Vista de detalles.
+- Validación de formularios con React Hook Form y Zod.
+- Datos remotos gestionados con TanStack Query.
+- Tablas, diálogos, navegación responsive y notificaciones con Material UI.
+- Manejo de respuestas `401`, `403`, errores de red y errores de API.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Stack
 
-## Expanding the ESLint configuration
+| Área | Tecnología |
+| --- | --- |
+| UI | React 19, Material UI, Emotion |
+| Lenguaje | TypeScript |
+| Build | Vite 8 |
+| Routing | React Router |
+| Estado de sesión | Zustand |
+| Estado de URLSearchParams | Nuqs |
+| Datatable | Tanstack Table |
+| Datos remotos | TanStack Query |
+| Formularios | React Hook Form, Zod |
+| Cliente HTTP | Axios |
+| Gestión de paquetes | pnpm |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Requisitos previos
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Node.js 20 o superior
+- pnpm 10 o superior
+- Este proyecto se integra con https://github.com/JBryan98/demo-spring-security
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Puesta en marcha
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Instala las dependencias:
 
+   ```bash
+   pnpm install
+   ```
+
+2. Crea un archivo `.env.local` en la raíz del proyecto:
+
+   ```env
+   VITE_BACKEND_API_URL=http://localhost:8080/api
+   ```
+
+   Sustituye la URL por la dirección base de tu backend. Las variables expuestas al cliente deben comenzar con `VITE_`.
+
+3. Inicia el servidor de desarrollo:
+
+   ```bash
+   pnpm dev
+   ```
+
+4. Abre la URL que muestra Vite, normalmente `http://localhost:5173`.
+
+> [!IMPORTANT]
+> El frontend no incluye un backend ni credenciales de prueba. Necesitas una API disponible y un usuario válido para completar el inicio de sesión.
+
+## Scripts disponibles
+
+```bash
+pnpm dev       # Inicia Vite en modo desarrollo
+pnpm build     # Ejecuta el type-check y genera la aplicación en dist/
+pnpm lint      # Ejecuta ESLint
+pnpm preview   # Sirve localmente la build de producción
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Para validar una build local:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+pnpm build
+pnpm preview
 ```
+
+## Integración con el backend
+
+La URL definida en `VITE_BACKEND_API_URL` se utiliza como `baseURL` de Axios. Las solicitudes autenticadas incluyen el token almacenado en la sesión mediante el encabezado:
+
+```http
+Authorization: Bearer <token>
+```
+
+El frontend utiliza los siguientes endpoints:
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Autenticar un usuario |
+| `GET` | `/users` | Listar usuarios con paginación y filtros |
+| `GET` | `/users/:id` | Obtener un usuario |
+| `POST` | `/users` | Crear un usuario |
+| `PUT` | `/users/:id` | Actualizar un usuario |
+| `PATCH` | `/users/:id/change-password` | Cambiar la contraseña |
+| `DELETE` | `/users/:id` | Eliminar un usuario |
+| `GET` | `/roles` | Obtener roles para formularios y filtros |
+
+La respuesta de login debe tener esta forma:
+
+```json
+{
+  "token": "jwt-token",
+  "profile": {
+    "id": 1,
+    "email": "usuario@example.com",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "roles": ["ROLE_USER"]
+  }
+}
+```
+
+Las respuestas de usuarios y roles deben proporcionar una colección paginada con `content` y metadatos de página (`page.totalElements` y `page.totalPages`).
+
+## Autorización
+
+- `ROLE_USER` puede acceder a **Inicio**.
+- `ROLE_ADMIN` puede acceder a **Inicio** y **Usuarios**.
+- Las rutas protegidas redirigen al login cuando no existe una sesión válida.
+- Un usuario autenticado sin el rol requerido recibe una respuesta visual `403`.
+
+Los permisos de navegación y de rutas se mantienen alineados mediante la configuración de [sidebarItems.ts](./src/layout/navigation/sidebarItems.ts) y [userRoutes.ts](./src/features/users/routes/userRoutes.ts).
+
+## Estructura del proyecto
+
+```text
+src/
+├── app/          # Providers y configuración del router
+├── features/
+│   ├── auth/     # Login, sesión y perfil
+│   ├── home/     # Página de inicio
+│   ├── roles/    # Consulta de roles
+│   └── users/    # CRUD, filtros, formularios y rutas de usuarios
+├── layout/       # Layout principal, navegación y menú de usuario
+├── lib/          # Axios, tema, notificaciones y configuración de queries
+└── shared/       # Componentes, tablas, formularios, errores y tipos comunes
+```
+
+La aplicación está organizada por funcionalidades: cada feature contiene sus páginas, componentes, hooks, servicios, esquemas y tipos relacionados. Los elementos reutilizables viven en `shared`.
+
+## Flujo de sesión
+
+1. `LoginForm` valida las credenciales antes de enviarlas.
+2. `AuthService` llama a `/auth/login`.
+3. `useAuthStore` guarda el token y el perfil en `localStorage`.
+4. Axios añade el token a las solicitudes posteriores.
+5. `ProtectedRoute` y `RoleGuard` controlan el acceso a la aplicación.
+6. El menú y las rutas disponibles se filtran según los roles del perfil.
+
+## Build y despliegue
+
+La build de producción se genera en `dist/`:
+
+```bash
+pnpm build
+```
+
+Sirve el contenido generado desde un servidor web estático. Como la aplicación usa routing del lado del cliente, configura el servidor para devolver `index.html` como fallback para rutas como `/login`, `/home` y `/users`.
+
+Configura `VITE_BACKEND_API_URL` en el entorno de build correspondiente; las variables de Vite quedan incorporadas en los assets del frontend.
