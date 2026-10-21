@@ -10,7 +10,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { Fragment, useState, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/store/useAuthStore";
-import ChangePasswordFormDialog from "../../features/users/components/ChangePasswordFormDialog";
+import { ChangePasswordFormDialog } from "../../features/users";
 
 const UserMenu = () => {
   const { profile, logout, isAuthenticated } = useAuthStore();

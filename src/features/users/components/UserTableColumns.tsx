@@ -6,7 +6,7 @@ import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { Fragment } from "react";
 import { tblFeatures } from "../../../lib/tanstack/table/tableFeatures";
 import type { User } from "../types/User";
-import { CellActionsMenu } from "../../../shared/components/table/CellActionsMenu";
+import { CellActionsMenu } from "../../../shared/components/table";
 import type { ModalAction } from "../pages/UsersPage";
 import { useNavigate } from "react-router-dom";
 import ContactEmergencyIcon from '@mui/icons-material/ContactEmergency';

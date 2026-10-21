@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Control, FieldValues, Path } from "react-hook-form";
-import RHFTextfield from "../../../shared/components/form/rhf/RHFTextfield";
+import { RHFTextfield } from "../../../shared/components/form/rhf";
 import InputAdornment from "@mui/material/InputAdornment";
 import IconButton from "@mui/material/IconButton";
 import KeyIcon from "@mui/icons-material/Key";

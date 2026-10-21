@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import LoginPage from "../../features/auth/pages/LoginPage";
 import HomePage from "../../features/home/pages/HomePage";
-import { userRoutes } from "../../features/users/routes/userRoutes";
+import { userRoutes } from "../../features/users";
 import MainLayout from "../../layout/MainLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import { RoleGuard } from "./RoleGuard";

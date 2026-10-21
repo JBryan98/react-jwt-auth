@@ -1,7 +1,9 @@
 import { Grid } from "@mui/material";
-import FormDialog from "../../../shared/components/form/FormDialog";
-import RHFTextfield from "../../../shared/components/form/rhf/RHFTextfield";
-import RHFMultipleCheckboxSelect from "../../../shared/components/form/rhf/RHFMultipleCheckboxSelect";
+import { FormDialog } from "../../../shared/components/form";
+import {
+  RHFMultipleCheckboxSelect,
+  RHFTextfield,
+} from "../../../shared/components/form/rhf";
 import PasswordTextfield from "../../auth/components/PasswordTextfield";
 import { useCreateUpdateUserForm } from "../hooks/useUpdateCreateUserForm";
 

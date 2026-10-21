@@ -6,7 +6,7 @@ import {
   type LoginFormSchema,
 } from "../schemas/loginFormSchema";
 import PasswordTextfield from "./PasswordTextfield";
-import RHFTextfield from "../../../shared/components/form/rhf/RHFTextfield";
+import { RHFTextfield } from "../../../shared/components/form/rhf";
 import InputAdornment from "@mui/material/InputAdornment";
 import PersonIcon from "@mui/icons-material/Person";
 import Stack from "@mui/material/Stack";

@@ -1,5 +1,5 @@
 import { Grid } from "@mui/material";
-import FormDialog from "../../../shared/components/form/FormDialog";
+import { FormDialog } from "../../../shared/components/form";
 import PasswordTextfield from "../../auth/components/PasswordTextfield";
 import { useChangePasswordForm } from "../hooks/useChangePasswordForm";
 
