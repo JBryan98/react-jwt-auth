@@ -19,7 +19,7 @@ export const useDeleteUserMutation = (onSuccess: () => void) => {
     },
     onError: (error: unknown) => {
       if (error instanceof ApiError) {
-        if (error.statusCode === 404) {
+        if (error.status === 404) {
           showError("El usuario que intentas eliminar no existe o ya ha sido eliminado.");
           return;
         }

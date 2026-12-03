@@ -1,10 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useNotification } from "../../../lib/notistack";
 import type { LoginFormSchema } from "../schemas/loginFormSchema";
 import { authService } from "../services/AuthService";
 import { useAuthStore } from "../store/useAuthStore";
-import { useNavigate } from "react-router-dom";
-import { handleApiError } from "../../../shared/errors/handleApiError";
-import { useNotification } from "../../../lib/notistack";
 
 export const useLogin = () => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -18,11 +17,11 @@ export const useLogin = () => {
         data.password,
       );
       const { setToken, setProfile } = useAuthStore.getState();
-      setToken(token);
+      setToken(token.accessToken);
       setProfile(profile);
       navigate("/home", { replace: true });
-    } catch (error) {
-      handleApiError(error, showError);
+    } catch (error: any) {
+      showError(error.message);
     } finally {
       setIsSubmitting(false);
     }

@@ -16,7 +16,7 @@ export const queryConfig: QueryClientConfig = {
             409, // Conflict (e.g., duplicate resource)
             422 // Unprocessable Entity (e.g., validation error)
           ];
-          if (nonRetryableStatusCodes.includes(error.statusCode)) {
+          if (nonRetryableStatusCodes.includes(error.status)) {
             return false; // No reintentar para estos códigos de estado
           }
         }

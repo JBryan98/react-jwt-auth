@@ -7,6 +7,11 @@ export type Profile = {
 };
 
 export type LoginResponse = {
-  token: string;
+  token: TokenResponse;
   profile: Profile;
+};
+
+export type TokenResponse = {
+  accessToken: string;
+  tokenType: string;
 };

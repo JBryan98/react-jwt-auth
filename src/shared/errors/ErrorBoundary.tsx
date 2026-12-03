@@ -24,14 +24,14 @@ const ErrorBoundary = () => {
   }
   // Errores del lado del servidor (API)
   else if (error instanceof ApiError) {
-    if (error.statusCode === 401) {
+    if (error.status === 401) {
       return <Error401 />;
-    } else if (error.statusCode === 403) {
+    } else if (error.status === 403) {
       return <Error403 />;
     } else {
       return (
         <Alert severity="error">
-          <AlertTitle>Error {error.statusCode}</AlertTitle>
+          <AlertTitle>Error {error.status}</AlertTitle>
           {error.message}
         </Alert>
       );

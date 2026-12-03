@@ -10,6 +10,8 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  if (isAuthEndpoint(config.url)) return config;
+  
   const token = useAuthStore.getState().token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -23,22 +25,20 @@ api.interceptors.response.use(
   (error) => {
     // Errores del backend (4xx, 5xx)
     if (error.response) {
-      const status = error.response.status;
       const data = error.response.data;
       // Mapeo de errores a ApiError
-      return Promise.reject(new ApiError(data, status));
+      return Promise.reject(new ApiError(data));
     }
 
     // Se realizó la solicitud pero no se recibió respuesta del servidor (timeout, CORS, etc.)
     if (error.request) {
       return Promise.reject(
-        new ApiError(
-          {
-            title: "Error de conexión",
-            error: "NETWORK_ERROR",
-          },
-          0,
-        ),
+        new ApiError({
+          status: 0,
+          title: "Error de conexión",
+          detail: "No se pudo conectar con el servidor.",
+          code: "NETWORK_ERROR",
+        }),
       );
     }
 
@@ -47,3 +47,11 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+const isAuthEndpoint = (url: string | undefined): boolean => {
+  if (!url) return false;
+  const cleanUrl = url.split("?")[0].replace(/\/+$/, "");
+  return ["/auth/login", "/auth/refresh-token", "/auth/logout"].some(
+    (endpoint) => cleanUrl.endsWith(endpoint),
+  );
+};

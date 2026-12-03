@@ -1,5 +1,5 @@
 import { httpClient } from "../../../lib/axios/httpClient";
-import type { PaginatedResponse } from "../../../shared/types/PaginatedApiResponse";
+import type { PaginatedResponse } from "../../../shared/types/ApiResponse";
 import type { Role } from "../type/Role";
 
 export const RoleService = {
