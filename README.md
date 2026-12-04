@@ -1,15 +1,18 @@
 <div align="center">
 
-  # React JWT Auth
+# React JWT Auth
 
-  **Panel de gestión con autenticación JWT y control de acceso basado en roles**
+**Panel de gestión con autenticación JWT y control de acceso basado en roles**
 
-  Aplicación web construida con React, TypeScript, Vite y Material UI para iniciar sesión y administrar usuarios desde una interfaz protegida. Es una aplicación sencilla la cual sirve como demostración de como implementar las tecnologías especificadas en el stack.
+Aplicación web construida con React, TypeScript, Vite y Material UI para iniciar sesión y administrar usuarios desde una interfaz protegida. Es una aplicación sencilla la cual sirve como demostración de como implementar las tecnologías especificadas en el stack.
+
 </div>
 
 ## Características
 
 - Inicio de sesión contra una API REST y persistencia local de la sesión.
+- Refresh token como HttpOnly y Access Token guardado en local storage.
+- Uso de interceptores con axios para gestionar solicitudes y respuestas http.
 - Componente Breadcrumb el cual soporta rutas estáticas y dinámicas gracias al modo Data de React Router Dom
 - Rutas protegidas para usuarios autenticados.
 - Control de acceso por roles (`ROLE_ADMIN` y `ROLE_USER`).
@@ -19,34 +22,34 @@
   - Búsqueda y filtros por rol y estado.
   - Creación y edición.
   - Cambio de contraseña.
-  - Eliminación.
+  - Habilitar y deshabilitar cuentas de usuario.
   - Vista de detalles.
 - Validación de formularios con React Hook Form y Zod.
 - Datos remotos gestionados con TanStack Query.
 - Tablas, diálogos, navegación responsive y notificaciones con Material UI.
-- Manejo de respuestas `401`, `403`, errores de red y errores de API.
+- Manejo de respuestas `401`, `403`, errores de red y errores de API utilizando el formato `RFC 9457`.
 
 ## Stack
 
-| Área | Tecnología |
-| --- | --- |
-| UI | React 19, Material UI, Emotion |
-| Lenguaje | TypeScript |
-| Build | Vite 8 |
-| Routing | React Router |
-| Estado de sesión | Zustand |
-| Estado de URLSearchParams | Nuqs |
-| Datatable | Tanstack Table |
-| Datos remotos | TanStack Query |
-| Formularios | React Hook Form, Zod |
-| Cliente HTTP | Axios |
-| Gestión de paquetes | pnpm |
+| Área                      | Tecnología                     |
+| ------------------------- | ------------------------------ |
+| UI                        | React 19, Material UI, Emotion |
+| Lenguaje                  | TypeScript                     |
+| Build                     | Vite 8                         |
+| Routing                   | React Router                   |
+| Estado de sesión          | Zustand                        |
+| Estado de URLSearchParams | Nuqs                           |
+| Datatable                 | Tanstack Table                 |
+| Datos remotos             | TanStack Query                 |
+| Formularios               | React Hook Form, Zod           |
+| Cliente HTTP              | Axios                          |
+| Gestión de paquetes       | pnpm                           |
 
 ## Requisitos previos
 
 - Node.js 20 o superior
 - pnpm 10 o superior
-- Este proyecto se integra con https://github.com/JBryan98/demo-spring-security
+- Este proyecto se integra con https://github.com/JBryan98/auth-service
 
 ## Puesta en marcha
 
@@ -72,7 +75,15 @@
 
 4. Abre la URL que muestra Vite, normalmente `http://localhost:5173`.
 
-> [!IMPORTANT]
+5. Iniciar sesión como administrador:
+   ```bash
+    {
+      "username": bcorrales,
+      "password": Clave@123
+    }
+   ```
+
+> [!IMPORTANTE]
 > El frontend no incluye un backend ni credenciales de prueba. Necesitas una API disponible y un usuario válido para completar el inicio de sesión.
 
 ## Scripts disponibles
@@ -101,22 +112,27 @@ Authorization: Bearer <token>
 
 El frontend utiliza los siguientes endpoints:
 
-| Método | Ruta | Uso |
-| --- | --- | --- |
-| `POST` | `/auth/login` | Autenticar un usuario |
-| `GET` | `/users` | Listar usuarios con paginación y filtros |
-| `GET` | `/users/:id` | Obtener un usuario |
-| `POST` | `/users` | Crear un usuario |
-| `PUT` | `/users/:id` | Actualizar un usuario |
-| `PATCH` | `/users/:id/change-password` | Cambiar la contraseña |
-| `DELETE` | `/users/:id` | Eliminar un usuario |
-| `GET` | `/roles` | Obtener roles para formularios y filtros |
+| Método  | Ruta                         | Uso                                      |
+| ------- | ---------------------------- | ---------------------------------------- |
+| `POST`  | `/auth/login`                | Autenticar un usuario                    |
+| `GET`   | `/users`                     | Listar usuarios con paginación y filtros |
+| `GET`   | `/users/:id`                 | Obtener un usuario                       |
+| `POST`  | `/users`                     | Crear un usuario                         |
+| `PUT`   | `/users/:id`                 | Actualizar un usuario                    |
+| `PATCH` | `/users/:id/change-password` | Cambiar mi contraseña de usuario         |
+| `PATCH` | `/users/:id/reset-password`  | Reestablecer la contraseña de un usuario |
+| `PATCH` | `/users/:id/enable`          | Habilitar un usuario                     |
+| `PATCH` | `/users/:id/disable`         | Deshabilitar un usuario                  |
+| `GET`   | `/roles`                     | Obtener roles para formularios y filtros |
 
 La respuesta de login debe tener esta forma:
 
 ```json
 {
-  "token": "jwt-token",
+  "token": {
+    "accessToken": "jwt-token",
+    "tokenType": "Bearer"
+  },
   "profile": {
     "id": 1,
     "email": "usuario@example.com",
