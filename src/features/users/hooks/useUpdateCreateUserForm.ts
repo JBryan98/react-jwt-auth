@@ -15,7 +15,7 @@ import { UserService } from "../services/UserService";
 import { useCreateUpdateUserMutation } from "./useCreateUpdateUserMutation";
 
 interface UseUpdateUserFormProps {
-  userId: number | null;
+  userId: number | undefined;
   open: boolean;
   onClose: () => void;
 }
@@ -36,7 +36,7 @@ export const useCreateUpdateUserForm = ({
 }: UseUpdateUserFormProps) => {
   const { showError } = useNotification();
 
-  const isUpdate = userId !== null;
+  const isUpdate = userId !== undefined;
   const schema = isUpdate ? updateUserSchema : createUserSchema;
 
   const form = useForm<UpdateUserForm | CreateUserForm>({

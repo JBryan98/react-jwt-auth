@@ -42,8 +42,8 @@ const UserFilterFormDrawer = ({ roles, open, onClose }: Props) => {
           <Grid size={12}>
             <RHFBooleanSelect
               control={form.control}
-              name="active"
-              label="Activos"
+              name="enabled"
+              label="Habilitados"
               allowClear
               clearLabel="Todos"
             />

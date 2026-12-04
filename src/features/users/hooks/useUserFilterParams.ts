@@ -10,14 +10,14 @@ import {
  */
 export function useUserFilterParams() {
   const [filters, setFilters] = useQueryStates({
-    active: parseAsBoolean,
+    enabled: parseAsBoolean,
     roleIds: parseAsArrayOf(parseAsInteger).withDefault([]),
   });
 
   const filtersAsQueryParams = new URLSearchParams();
 
-  if (filters.active !== null) {
-    filtersAsQueryParams.set("active", String(filters.active));
+  if (filters.enabled !== null) {
+    filtersAsQueryParams.set("enabled", String(filters.enabled));
   }
 
   if (filters.roleIds.length > 0) {

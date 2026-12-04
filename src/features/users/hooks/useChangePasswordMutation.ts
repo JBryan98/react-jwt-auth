@@ -1,25 +1,39 @@
 import { useMutation } from "@tanstack/react-query";
-import { UserService } from "../services/UserService";
-import type { AdminChangePasswordForm } from "../schemas/updateUserPasswordSchema";
 import { useNotification } from "../../../lib/notistack";
+import { UserService } from "../services/UserService";
+import type { ChangePasswordForm } from "../schemas/updateUserPasswordSchema";
+import { ApiError } from "../../../shared/errors/ApiError";
+import type { UseFormReturn } from "react-hook-form";
 
-export const useChangePasswordMutation = (onSuccess: () => void) => {
+export const useChangePasswordMutation = (
+  form: UseFormReturn<ChangePasswordForm>,
+  onSuccess: () => void,
+) => {
   const { showError, showSuccess } = useNotification();
+
   const mutation = useMutation({
     mutationFn: ({
       userId,
       data,
     }: {
       userId: number;
-      data: AdminChangePasswordForm;
+      data: ChangePasswordForm;
     }) => UserService.changePassword(userId, data),
     onSuccess: () => {
-      showSuccess("Se actualizó la contraseña del usuario correctamente.");
+      showSuccess("Se actualizó la contraseña correctamente.");
       onSuccess();
     },
     onError: (error: unknown) => {
-      showError("Error al actualizar la contraseña del usuario.");
-      console.error("Error", error);
+      if (error instanceof ApiError) {
+        if (error.code === "BAD_CREDENTIALS") {
+          form.setError("currentPassword", {
+            type: "custom",
+            message: "La contraseña actual es incorrecta.",
+          });
+        }
+      }
+      showError("Ocurrió un error al cambiar la contraseña.");
+      console.error("Error al cambiar la contraseña:", error);
     },
   });
 

@@ -1,23 +1,16 @@
-import { Grid } from "@mui/material";
-import { FormDialog } from "../../../shared/components/form";
-import PasswordTextfield from "../../auth/components/PasswordTextfield";
 import { useChangePasswordForm } from "../hooks/useChangePasswordForm";
+import { FormDialog } from "../../../shared/components/form";
+import { Grid } from "@mui/material";
+import { PasswordTextfield } from "../../auth";
 
 interface Props {
-  isAdmin: boolean;
   open: boolean;
   onClose: () => void;
   userId: number;
 }
 
-const ChangePasswordFormDialog = ({
-  isAdmin,
-  open,
-  onClose,
-  userId,
-}: Props) => {
+const ChangePasswordFormDialog = ({ open, onClose, userId }: Props) => {
   const { onSubmit, form, isSubmitting } = useChangePasswordForm({
-    isAdmin,
     onClose,
     userId,
     open,
@@ -25,25 +18,23 @@ const ChangePasswordFormDialog = ({
   const { control } = form;
   return (
     <FormDialog
-      formId={`${isAdmin ? "admin-change-password" : "user-change-password"}`}
+      formId={"reset-password"}
       open={open}
       onClose={onClose}
-      title={isAdmin ? "Restablecer contraseña" : "Cambiar contraseña"}
+      title={"Restablecer contraseña"}
       onSubmit={onSubmit}
       fullWidth={true}
       isSubmitting={isSubmitting}
       maxWidth="sm"
       formFields={
         <Grid container spacing={2}>
-          {!isAdmin && (
-            <Grid size={12}>
-              <PasswordTextfield
-                control={control}
-                name="currentPassword"
-                label="Contraseña actual"
-              />
-            </Grid>
-          )}
+          <Grid size={12}>
+            <PasswordTextfield
+              control={control}
+              name="currentPassword"
+              label="Contraseña actual"
+            />
+          </Grid>
           <Grid size={12}>
             <PasswordTextfield
               control={control}
@@ -51,15 +42,13 @@ const ChangePasswordFormDialog = ({
               label="Nueva contraseña"
             />
           </Grid>
-          {!isAdmin && (
-            <Grid size={12}>
-              <PasswordTextfield
-                control={control}
-                name="confirmNewPassword"
-                label="Confirmar nueva contraseña"
-              />
-            </Grid>
-          )}
+          <Grid size={12}>
+            <PasswordTextfield
+              control={control}
+              name="confirmNewPassword"
+              label="Confirmar nueva contraseña"
+            />
+          </Grid>
         </Grid>
       }
     />

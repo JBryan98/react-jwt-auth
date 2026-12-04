@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-export const userChangePasswordSchema = z.object({
+export const changePasswordSchema = z.object({
   currentPassword: z
     .string()
     .min(1, "La contraseña actual es requerida.")
@@ -26,9 +26,9 @@ export const userChangePasswordSchema = z.object({
   path: ["confirmNewPassword"],
 });
 
-export type UserChangePasswordForm = z.infer<typeof userChangePasswordSchema>;
+export type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
-export const adminChangePasswordSchema = z.object({
+export const resetPasswordSchema = z.object({
   newPassword: z
     .string()
     .min(1, "La nueva contraseña es requerida.")
@@ -38,6 +38,4 @@ export const adminChangePasswordSchema = z.object({
     }),
 });
 
-export type AdminChangePasswordForm = z.infer<typeof adminChangePasswordSchema>;
-
-export type ChangePasswordRequest = AdminChangePasswordForm;
+export type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;

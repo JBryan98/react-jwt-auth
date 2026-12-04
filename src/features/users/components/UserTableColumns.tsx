@@ -1,25 +1,26 @@
-import DeleteIcon from "@mui/icons-material/Delete";
+import ContactEmergencyIcon from "@mui/icons-material/ContactEmergency";
 import EditIcon from "@mui/icons-material/Edit";
 import KeyIcon from "@mui/icons-material/Key";
+import PersonOffIcon from "@mui/icons-material/PersonOff";
+import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import { Chip, ListItemIcon, ListItemText } from "@mui/material";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { Fragment } from "react";
+import { useNavigate } from "react-router-dom";
 import { tblFeatures } from "../../../lib/tanstack/table/tableFeatures";
-import type { User } from "../types/User";
 import { CellActionsMenu } from "../../../shared/components/table";
 import type { ModalAction } from "../pages/UsersPage";
-import { useNavigate } from "react-router-dom";
-import ContactEmergencyIcon from '@mui/icons-material/ContactEmergency';
+import type { User } from "../types/User";
 
 const columnHelper = createColumnHelper<typeof tblFeatures, User>();
 
 type UserTableActionsState = {
-  handleTableActions: (action: ModalAction, id: number | null) => void;
+  handleTableActions: (action: ModalAction, user: User | null) => void;
 };
 
 export const UserTableColumns = (
   handleTableActions: UserTableActionsState["handleTableActions"],
-): ColumnDef<typeof tblFeatures, User>[] => 
+): ColumnDef<typeof tblFeatures, User>[] =>
   columnHelper.columns([
     columnHelper.accessor("firstName", {
       header: "Nombres",
@@ -53,45 +54,62 @@ export const UserTableColumns = (
         );
       },
     }),
+    columnHelper.accessor("enabled", {
+      header: "Habilitado",
+      cell: (info) => info.getValue() ? "Sí" : "No",
+    }),
     columnHelper.display({
       id: "acciones",
       cell: (props) => {
         const navigate = useNavigate();
+        const user = props.row.original;
         return (
-        <CellActionsMenu>
-          <CellActionsMenu.Item onClick={() => navigate(`/users/${props.row.id}`)}>
-            <ListItemIcon>
-              <ContactEmergencyIcon />
-            </ListItemIcon>
-            <ListItemText primary="Detalles"/>
-          </CellActionsMenu.Item>
-          <CellActionsMenu.Item
-            onClick={() => handleTableActions("UPDATE", +props.row.id)}
-          >
-            <ListItemIcon>
-              <EditIcon />
-            </ListItemIcon>
-            <ListItemText>Editar</ListItemText>
-          </CellActionsMenu.Item>
-          <CellActionsMenu.Item
-            onClick={() =>
-              handleTableActions("CHANGE_PASSWORD", +props.row.id)
-            }
-          >
-            <ListItemIcon>
-              <KeyIcon />
-            </ListItemIcon>
-            <ListItemText>Restablecer contraseña</ListItemText>
-          </CellActionsMenu.Item>
-          <CellActionsMenu.Item
-            onClick={() => handleTableActions("DELETE", +props.row.id)}
-          >
-            <ListItemIcon>
-              <DeleteIcon />
-            </ListItemIcon>
-            <ListItemText>Eliminar</ListItemText>
-          </CellActionsMenu.Item>
-        </CellActionsMenu>
-      )},
+          <CellActionsMenu>
+            <CellActionsMenu.Item
+              onClick={() => navigate(`/users/${props.row.id}`)}
+            >
+              <ListItemIcon>
+                <ContactEmergencyIcon />
+              </ListItemIcon>
+              <ListItemText primary="Detalles" />
+            </CellActionsMenu.Item>
+            <CellActionsMenu.Item
+              onClick={() => handleTableActions("UPDATE", user)}
+            >
+              <ListItemIcon>
+                <EditIcon />
+              </ListItemIcon>
+              <ListItemText>Editar</ListItemText>
+            </CellActionsMenu.Item>
+            <CellActionsMenu.Item
+              onClick={() => handleTableActions("CHANGE_PASSWORD", user)}
+            >
+              <ListItemIcon>
+                <KeyIcon />
+              </ListItemIcon>
+              <ListItemText>Restablecer contraseña</ListItemText>
+            </CellActionsMenu.Item>
+            {user.enabled ? (
+              <CellActionsMenu.Item
+                onClick={() => handleTableActions("DISABLE", user)}
+              >
+                <ListItemIcon>
+                  <PersonOffIcon />
+                </ListItemIcon>
+                <ListItemText>Deshabilitar</ListItemText>
+              </CellActionsMenu.Item>
+            ) : (
+              <CellActionsMenu.Item
+                onClick={() => handleTableActions("ENABLE", user)}
+              >
+                <ListItemIcon>
+                  <VerifiedUserIcon />
+                </ListItemIcon>
+                <ListItemText>Habilitar</ListItemText>
+              </CellActionsMenu.Item>
+            )}
+          </CellActionsMenu>
+        );
+      },
     }),
   ]);

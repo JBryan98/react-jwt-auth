@@ -21,10 +21,10 @@ export const useCreateUpdateUserMutation = (
       userId,
       data,
     }: {
-      userId: number | null;
+      userId: number | undefined;
       data: CreateUserForm | UpdateUserForm;
     }) => {
-      if (userId !== null) {
+      if (userId) {
         return UserService.updateUser(userId, data as UpdateUserForm);
       } else {
         return UserService.createUser(data as CreateUserForm);

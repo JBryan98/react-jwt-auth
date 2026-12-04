@@ -4,7 +4,7 @@ import type {
   CreateUserForm,
   UpdateUserForm,
 } from "../schemas/createUpdateUserSchema";
-import type { AdminChangePasswordForm } from "../schemas/updateUserPasswordSchema";
+import type { ChangePasswordForm, ResetPasswordForm } from "../schemas/updateUserPasswordSchema";
 import type { User } from "../types/User";
 
 export const UserService = {
@@ -24,11 +24,19 @@ export const UserService = {
     return httpClient.put(`/users/${id}`, data);
   },
 
-  changePassword: async (id: number, data: AdminChangePasswordForm): Promise<void> => {
+  changePassword: async (id: number, data: ChangePasswordForm): Promise<void> => {
     return httpClient.patch(`/users/${id}/change-password`, data);
   },
 
-  deleteUser: async (id: number): Promise<void> => {
-    return httpClient.delete(`/users/${id}`);
+  resetPassword: async (id: number, data: ResetPasswordForm): Promise<void> => {
+    return httpClient.patch(`/users/${id}/reset-password`, data);
   },
+
+  enable: async (id: number): Promise<void> => {
+    return httpClient.patch(`/users/${id}/enable`);
+  },
+
+  disable: async (id: number): Promise<void> => {
+    return httpClient.patch(`/users/${id}/disable`);
+  }
 };

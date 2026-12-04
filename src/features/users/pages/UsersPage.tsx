@@ -3,53 +3,59 @@ import FilterListIcon from "@mui/icons-material/FilterList";
 import { Button } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { DeleteFormDialog } from "../../../shared/components/form";
+import { ConfirmFormDialog } from "../../../shared/components/form";
 import { AppTable } from "../../../shared/components/table";
 import { useDataTable } from "../../../shared/hooks/useDataTable";
 import { roleQueries } from "../../roles/queries/roleQueriesFactory";
-import ChangePasswordFormDialog from "../components/ChangePasswordFormDialog";
 import CreateUpdateUserFormDialog from "../components/CreateUpdateUserFormDialog";
-import { UserTableColumns } from "../components/UserTableColumns";
+import ResetPasswordFormDialog from "../components/ResetPasswordFormDialog";
 import UserFilterFormDrawer from "../components/UserFilterFormDrawer";
-import { useDeleteUserMutation } from "../hooks/useDeleteUserMutation";
+import { UserTableColumns } from "../components/UserTableColumns";
+import { useDisableUserMutation } from "../hooks/useDisableUserMutation";
+import { useEnableUserMutation } from "../hooks/useEnableUserMutation";
 import { useUserFilterParams } from "../hooks/useUserFilterParams";
 import { userQueries } from "../queries/userQueriesFactory";
+import type { User } from "../types/User";
 
 export type ModalAction =
   | "CREATE"
   | "UPDATE"
   | "CHANGE_PASSWORD"
-  | "DELETE"
+  | "DISABLE"
+  | "ENABLE"
   | "FILTER";
 
 type UserModalState = {
   action: ModalAction | null;
-  userId: number | null;
+  user: User | null;
 };
 
 const UsersPage = () => {
   // Estado para manejar los modales que se abren desde la tabla
   const [modalState, setModalState] = useState<UserModalState>({
     action: null,
-    userId: null,
+    user: null,
   });
 
-  const handleTableActions = (action: ModalAction, id: number | null) => {
+  const handleTableActions = (action: ModalAction, user: User | null) => {
     switch (action) {
       case "CREATE":
-        setModalState({ action: "CREATE", userId: null });
+        setModalState({ action: "CREATE", user: null });
         break;
       case "UPDATE":
-        setModalState({ action: "UPDATE", userId: id });
+        setModalState({ action: "UPDATE", user: user });
         break;
       case "CHANGE_PASSWORD":
-        setModalState({ action: "CHANGE_PASSWORD", userId: id });
+        setModalState({ action: "CHANGE_PASSWORD", user: user });
         break;
-      case "DELETE":
-        setModalState({ action: "DELETE", userId: id });
+      case "DISABLE":
+        setModalState({ action: "DISABLE", user: user });
+        break;
+      case "ENABLE":
+        setModalState({ action: "ENABLE", user: user });
         break;
       case "FILTER":
-        setModalState({ action: "FILTER", userId: null });
+        setModalState({ action: "FILTER", user: null });
         break;
       default:
         throw new Error(`Se recibió una acción no valida: ${action}`);
@@ -57,7 +63,7 @@ const UsersPage = () => {
   };
 
   const onClose = () => {
-    setModalState({ action: null, userId: null });
+    setModalState({ action: null, user: null });
   };
 
   // Fetch de usuarios
@@ -76,10 +82,16 @@ const UsersPage = () => {
     roleQueries.list(new URLSearchParams({ size: "100" })),
   );
 
-  // Mutación para eliminar usuario
-  const { deleteUser, isDeleting } = useDeleteUserMutation(onClose);
-  const onDelete = async () => {
-    await deleteUser(modalState.userId!);
+  const { enableUser, isEnabling } = useEnableUserMutation(onClose);
+  const { disableUser, isDisabling } = useDisableUserMutation(onClose);
+
+  const onEnable = async () => {
+    if (!modalState.user) return;
+    enableUser(modalState.user.id);
+  };
+  const onDisable = async () => {
+    if (!modalState.user) return;
+    disableUser(modalState.user.id);
   };
 
   return (
@@ -113,31 +125,52 @@ const UsersPage = () => {
           </>
         }
       />
+      {(modalState.action === "CREATE" || modalState.action === "UPDATE") && (
+        <CreateUpdateUserFormDialog
+          open
+          onClose={onClose}
+          userId={modalState.user?.id}
+        />
+      )}
 
-      <CreateUpdateUserFormDialog
-        key={modalState.userId} // Forzar re-renderizado cuando cambia el usuario seleccionado
-        open={modalState.action === "UPDATE" || modalState.action === "CREATE"}
-        onClose={onClose}
-        userId={modalState.userId}
-      />
-      <ChangePasswordFormDialog
-        open={modalState.action === "CHANGE_PASSWORD"}
-        onClose={onClose}
-        userId={modalState.userId!}
-        isAdmin={true}
-      />
-      <DeleteFormDialog
-        title="Eliminar Usuario"
-        open={modalState.action === "DELETE"}
-        onClose={onClose}
-        isDeleting={isDeleting}
-        onDelete={onDelete}
-      />
-      <UserFilterFormDrawer
-        open={modalState.action === "FILTER"}
-        onClose={onClose}
-        roles={rolesData.data?.content || []}
-      />
+      {modalState.action === "CHANGE_PASSWORD" && (
+        <ResetPasswordFormDialog
+          open={modalState.action === "CHANGE_PASSWORD"}
+          onClose={onClose}
+          userId={modalState.user!.id}
+        />
+      )}
+
+      {modalState.action === "DISABLE" && (
+        <ConfirmFormDialog
+          title={`Deshabilitar usuario ${modalState.user?.firstName} ${modalState.user?.lastName}`}
+          open={modalState.action === "DISABLE"}
+          message="El usuario no tendrá acceso al sistema"
+          color="warning"
+          onClose={onClose}
+          onConfirm={onDisable}
+          isConfirming={isDisabling}
+        />
+      )}
+
+      {modalState.action === "ENABLE" && (
+        <ConfirmFormDialog
+          title={`Habilitar usuario ${modalState.user?.firstName} ${modalState.user?.lastName}`}
+          open={modalState.action === "ENABLE"}
+          message="El usuario podrá acceder al sistema"
+          onClose={onClose}
+          onConfirm={onEnable}
+          isConfirming={isEnabling}
+        />
+      )}
+
+      {modalState.action === "FILTER" && (
+        <UserFilterFormDrawer
+          open={modalState.action === "FILTER"}
+          onClose={onClose}
+          roles={rolesData.data?.content || []}
+        />
+      )}
     </Fragment>
   );
 };

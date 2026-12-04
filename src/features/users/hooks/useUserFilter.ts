@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useDataTable } from "../../../shared/hooks/useDataTable";
 import { type UserFilter, userFilterSchema } from "../schemas/userFilterSchema";
 import { useUserFilterParams } from "./useUserFilterParams";
-import { useEffect } from "react";
 
 /**
  * Hook que se encarga de manejar el estado del formulario para filtrar usuarios
@@ -30,7 +30,7 @@ export const useUserFilter = ({ open, onClose }: Props) => {
   }, [open, filters, form]);
 
   const onSubmit = form.handleSubmit((data: UserFilter) => {
-    setFilters({ roleIds: data.roleIds, active: data.active });
+    setFilters({ roleIds: data.roleIds, enabled: data.enabled });
     resetPageIndex();
     onClose();
   });
@@ -38,7 +38,7 @@ export const useUserFilter = ({ open, onClose }: Props) => {
   const cleanFilters = () => {
     const cleanValues = {
       roleIds: [],
-      active: null,
+      enabled: null,
     };
     form.reset(cleanValues);
     setFilters(cleanValues);

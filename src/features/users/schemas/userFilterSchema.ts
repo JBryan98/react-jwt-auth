@@ -6,7 +6,7 @@ export const userFilterSchema = z.object({
     .min(1, "Debes seleccionar al menos un rol")
     .default([])
     .catch([]),
-  active: z.boolean().nullable().default(null),
+  enabled: z.boolean().nullable().default(null),
 });
 
 export type UserFilter = z.infer<typeof userFilterSchema>;

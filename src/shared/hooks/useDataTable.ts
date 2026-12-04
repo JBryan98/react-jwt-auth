@@ -57,7 +57,7 @@ export const useDataTable = () => {
   //————————————————————————————————————————————————————————————————————————————————————————————————————————
   // Global filter state
   const [globalFilter, setGlobalFilterState] = useQueryState(
-    "referencia",
+    "search",
     parseAsString.withDefault(""),
   );
 
@@ -69,7 +69,7 @@ export const useDataTable = () => {
   const getDatatableParams = (): URLSearchParams => {
     const datatableParams = new URLSearchParams();
     if (globalFilter !== "") {
-      datatableParams.set("referencia", globalFilter);
+      datatableParams.set("search", globalFilter);
     }
     if (pagination.pageIndex > 0) {
       datatableParams.set("page", String(pagination.pageIndex));

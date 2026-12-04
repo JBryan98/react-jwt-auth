@@ -10,20 +10,17 @@ import { useCreateUpdateUserForm } from "../hooks/useUpdateCreateUserForm";
 interface Props {
   open: boolean;
   onClose: () => void;
-  userId: number | null;
+  userId: number | undefined;
 }
 
-const CreateUpdateUserFormDialog = ({
-  open,
-  onClose,
-  userId,
-}: Props) => {
-  const { form, isLoading, isSubmitting, isError, onSubmit, roles } = useCreateUpdateUserForm({
-    userId,
-    open,
-    onClose
-  });
-  const isUpdate = userId !== null;
+const CreateUpdateUserFormDialog = ({ open, onClose, userId }: Props) => {
+  const { form, isLoading, isSubmitting, isError, onSubmit, roles } =
+    useCreateUpdateUserForm({
+      userId,
+      open,
+      onClose,
+    });
+  const isUpdate = userId !== undefined;
   const control = form.control;
 
   return (

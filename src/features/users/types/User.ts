@@ -9,4 +9,5 @@ export type User = {
   fullName: string;
   admin: boolean;
   roles: Role[];
+  enabled: boolean;
 };
